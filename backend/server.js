@@ -49,7 +49,7 @@ app.get('/get', (req, res) => {
 
 // ✅ Register route
 app.post("/register", async (req, res) => {
-  const { username, email, password } = req.body;
+  const { username, email, password, profileImage } = req.body;
 
   try {
     // Check if user already exists
@@ -63,7 +63,12 @@ app.post("/register", async (req, res) => {
     }
 
     const hashPassword = await bcryptjs.hash(password, 10);
-    const newUser = new User({ username, email, password: hashPassword });
+    const newUser = new User({
+      username,
+      email,
+      password: hashPassword,
+      profileImage: profileImage || null
+    });
     await newUser.save();
     
     console.log("✅ New User Created:", username);

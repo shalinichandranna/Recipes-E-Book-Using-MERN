@@ -2,9 +2,43 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 const Recipe = require('../models/Recipe');
+const Comment = require('../models/Comment');
+const Rating = require('../models/Rating');
 const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { auth } = require('../middleware/auth');
+
+// ✅ Get all registered users with details
+router.get('/', async (req, res) => {
+  try {
+    const users = await User.find()
+      .select('-password')
+      .sort({ createdAt: -1 });
+
+    const recipeCounts = await Recipe.aggregate([
+      { $group: { _id: '$author', count: { $sum: 1 } } }
+    ]);
+
+    const recipeCountMap = recipeCounts.reduce((acc, item) => {
+      acc[item._id.toString()] = item.count;
+      return acc;
+    }, {});
+
+    const enrichedUsers = users.map((user) => {
+      const userObj = user.toObject();
+      return {
+        ...userObj,
+        recipeCount: recipeCountMap[user._id.toString()] || 0,
+        followerCount: user.followers?.length || 0,
+        followingCount: user.following?.length || 0
+      };
+    });
+
+    res.json({ success: true, data: enrichedUsers, count: enrichedUsers.length });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 // ✅ Get user profile
 router.get('/:userId', async (req, res) => {
@@ -129,6 +163,69 @@ router.post('/:userId/change-password', auth, async (req, res) => {
     await user.save();
 
     res.json({ success: true, message: 'Password changed successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ✅ Delete user account
+router.delete('/:userId', auth, async (req, res) => {
+  try {
+    if (req.user.id !== req.params.userId) {
+      return res.status(403).json({ success: false, message: 'Not authorized to delete this account' });
+    }
+
+    const user = await User.findById(req.params.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const userRecipes = await Recipe.find({ author: req.params.userId }).select('_id');
+    const userRecipeIds = userRecipes.map((recipe) => recipe._id);
+
+    if (userRecipeIds.length > 0) {
+      await Comment.deleteMany({ recipe: { $in: userRecipeIds } });
+      await Rating.deleteMany({ recipe: { $in: userRecipeIds } });
+      await Recipe.deleteMany({ _id: { $in: userRecipeIds } });
+    }
+
+    const userComments = await Comment.find({ author: req.params.userId }).select('_id recipe');
+    const userCommentIds = userComments.map((comment) => comment._id);
+
+    if (userCommentIds.length > 0) {
+      await Recipe.updateMany(
+        { comments: { $in: userCommentIds } },
+        { $pull: { comments: { $in: userCommentIds } } }
+      );
+      await Comment.deleteMany({ _id: { $in: userCommentIds } });
+    }
+
+    await Rating.deleteMany({ author: req.params.userId });
+
+    await Recipe.updateMany(
+      { likedBy: req.params.userId },
+      { $pull: { likedBy: req.params.userId } }
+    );
+
+    await Recipe.updateMany(
+      { favoritedBy: req.params.userId },
+      { $pull: { favoritedBy: req.params.userId } }
+    );
+
+    await User.updateMany(
+      { $or: [{ followers: req.params.userId }, { following: req.params.userId }] },
+      {
+        $pull: {
+          followers: req.params.userId,
+          following: req.params.userId,
+          favoriteRecipes: { $in: userRecipeIds }
+        }
+      }
+    );
+
+    await User.findByIdAndDelete(req.params.userId);
+
+    res.json({ success: true, message: 'Account deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

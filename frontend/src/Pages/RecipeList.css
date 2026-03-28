@@ -15,6 +15,10 @@
   flex-direction: column;
   gap: 15px;
   margin-bottom: 30px;
+  background: rgba(255, 252, 244, 0.8);
+  border: 1px solid #f2ddb7;
+  border-radius: 14px;
+  padding: 14px;
 }
 
 .search-input {
@@ -58,10 +62,10 @@
 }
 
 .recipe-card {
-  background: white;
+  background: rgba(255, 251, 241, 0.9);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 18px rgba(64, 34, 17, 0.18);
   transition: transform 0.3s, box-shadow 0.3s;
 }
 
@@ -90,6 +94,43 @@
   color: #666;
   font-size: 13px;
   margin: 5px 0;
+}
+
+.author-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.follow-chef-btn {
+  border: 1px solid #1e88e5;
+  background: #1e88e5;
+  color: white;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.follow-chef-btn.following {
+  background: white;
+  color: #1e88e5;
+}
+
+.follow-chef-btn:hover {
+  opacity: 0.9;
+}
+
+.author-link {
+  color: #ff6b6b;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.author-link:hover {
+  text-decoration: underline;
 }
 
 .category {
@@ -157,6 +198,36 @@
 
 .edit-btn:hover {
   background: #388e3c;
+}
+
+.share-btn {
+  display: inline-block;
+  padding: 8px 20px;
+  background: #0288d1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.share-btn:hover {
+  background: #0277bd;
+}
+
+.delete-btn {
+  display: inline-block;
+  padding: 8px 20px;
+  background: #d32f2f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.delete-btn:hover {
+  background: #b71c1c;
 }
 
 .loading,

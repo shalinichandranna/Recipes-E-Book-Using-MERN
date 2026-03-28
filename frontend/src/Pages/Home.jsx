@@ -7,6 +7,14 @@ export const Home = () => {
 
   return (
     <div className="home-container">
+      <Link to="/feedback" className="top-feedback-btn">
+        Feedback
+      </Link>
+
+      <div className="floating-bg floating-bg-1"></div>
+      <div className="floating-bg floating-bg-2"></div>
+      <div className="floating-bg floating-bg-3"></div>
+
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-content">
@@ -38,6 +46,25 @@ export const Home = () => {
         </div>
       </section>
 
+      <section className="chef-actions-section">
+        <h2>Chef Hub</h2>
+        <p>Become a chef, explore talented cooks, follow them, and share your feedback with us.</p>
+        <div className="chef-actions-grid">
+          <Link to="/create-chef" className="chef-action-btn chef-create-btn">
+            Create New Chef
+          </Link>
+          <Link to="/users" className="chef-action-btn chef-explore-btn">
+            Explore Chefs
+          </Link>
+          <Link to={isLoggedIn ? "/users" : "/login"} className="chef-action-btn chef-follow-btn">
+            Follow Chef
+          </Link>
+          <Link to="/feedback" className="chef-action-btn chef-feedback-btn">
+            Add Feedback
+          </Link>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section className="features-section">
         <h2>Why Choose RecipeShare?</h2>
@@ -52,6 +79,9 @@ export const Home = () => {
             <div className="feature-icon">✍️</div>
             <h3>Share Recipes</h3>
             <p>Create and share your own recipes with detailed instructions</p>
+            <Link to={isLoggedIn ? "/add-recipe" : "/login"} className="feature-action-btn">
+              Share Recipe
+            </Link>
           </div>
 
           <div className="feature-card">
@@ -70,6 +100,9 @@ export const Home = () => {
             <div className="feature-icon">👥</div>
             <h3>Follow Chefs</h3>
             <p>Follow your favorite cooks and stay updated on their new recipes</p>
+            <Link to={isLoggedIn ? "/users" : "/login"} className="feature-action-btn">
+              Follow Chefs
+            </Link>
           </div>
 
           <div className="feature-card">

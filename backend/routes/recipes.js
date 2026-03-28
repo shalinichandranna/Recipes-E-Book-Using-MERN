@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Recipe = require('../models/Recipe');
 const User = require('../models/User');
+const Comment = require('../models/Comment');
+const Rating = require('../models/Rating');
 const { auth, optional } = require('../middleware/auth');
 
 // ✅ Get all recipes with optional filters
@@ -32,6 +34,19 @@ router.get('/', optional, async (req, res) => {
     if (sort === 'rating') query = query.sort({ averageRating: -1 });
 
     const recipes = await query.limit(50);
+    res.json({ success: true, data: recipes });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ✅ Get user's recipes
+router.get('/author/:userId', async (req, res) => {
+  try {
+    const recipes = await Recipe.find({ author: req.params.userId })
+      .populate('author', 'username profileImage')
+      .sort({ createdAt: -1 });
+
     res.json({ success: true, data: recipes });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -131,6 +146,13 @@ router.delete('/:id', auth, async (req, res) => {
     }
 
     await Recipe.findByIdAndDelete(req.params.id);
+    await Comment.deleteMany({ recipe: req.params.id });
+    await Rating.deleteMany({ recipe: req.params.id });
+    await User.updateMany(
+      { favoriteRecipes: req.params.id },
+      { $pull: { favoriteRecipes: req.params.id } }
+    );
+
     res.json({ success: true, message: 'Recipe deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -188,19 +210,6 @@ router.post('/:id/favorite', auth, async (req, res) => {
     await recipe.save();
     await user.save();
     res.json({ success: true, message: isFavorited ? 'Removed from favorites' : 'Added to favorites', data: recipe });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// ✅ Get user's recipes
-router.get('/author/:userId', async (req, res) => {
-  try {
-    const recipes = await Recipe.find({ author: req.params.userId })
-      .populate('author', 'username profileImage')
-      .sort({ createdAt: -1 });
-
-    res.json({ success: true, data: recipes });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -5,7 +5,7 @@
 }
 
 .profile-header {
-  background: white;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(246, 240, 255, 0.88));
   border-radius: 12px;
   padding: 30px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -73,7 +73,7 @@
 .stat strong {
   display: block;
   font-size: 24px;
-  color: #ff6b6b;
+  color: #7f5af0;
   margin-bottom: 5px;
 }
 
@@ -89,9 +89,9 @@
 
 .action-btn {
   padding: 10px 25px;
-  border: 2px solid #ff6b6b;
+  border: 2px solid #7f5af0;
   background: white;
-  color: #ff6b6b;
+  color: #7f5af0;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
@@ -101,16 +101,16 @@
 }
 
 .action-btn:hover {
-  background: #fff5f5;
+  background: #f4eeff;
 }
 
 .action-btn.primary {
-  background: #ff6b6b;
+  background: linear-gradient(120deg, #7f5af0, #2cb67d);
   color: white;
 }
 
 .action-btn.primary:hover {
-  background: #ff5252;
+  background: linear-gradient(120deg, #6f4de2, #24a06d);
 }
 
 .action-btn.secondary {
@@ -148,7 +148,7 @@
   gap: 10px;
   margin-bottom: 20px;
   border-bottom: 2px solid #eee;
-  background: white;
+  background: rgba(255, 255, 255, 0.9);
   border-radius: 8px;
   padding: 5px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -166,16 +166,16 @@
 }
 
 .tab:hover {
-  color: #ff6b6b;
+  color: #7f5af0;
 }
 
 .tab.active {
-  color: #ff6b6b;
-  border-bottom-color: #ff6b6b;
+  color: #7f5af0;
+  border-bottom-color: #7f5af0;
 }
 
 .tab-content {
-  background: white;
+  background: rgba(255, 255, 255, 0.9);
   border-radius: 12px;
   padding: 30px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -223,7 +223,7 @@
 
 .category {
   display: inline-block;
-  background: #ff6b6b;
+  background: #7f5af0;
   color: white;
   padding: 3px 8px;
   border-radius: 12px;
@@ -247,7 +247,7 @@
 
 .view-link {
   display: inline-block;
-  color: #ff6b6b;
+  color: #7f5af0;
   text-decoration: none;
   font-weight: 600;
   font-size: 13px;
@@ -255,7 +255,7 @@
 }
 
 .view-link:hover {
-  color: #ff5252;
+  color: #6947d6;
 }
 
 .recipe-links {
@@ -270,6 +270,34 @@
 
 .edit-link:hover {
   color: #1b5e20;
+}
+
+.profile-delete-btn {
+  border: none;
+  background: #d32f2f;
+  color: white;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.profile-delete-btn:hover {
+  background: #b71c1c;
+}
+
+.profile-share-btn {
+  border: none;
+  background: #0288d1;
+  color: white;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.profile-share-btn:hover {
+  background: #0277bd;
 }
 
 .users-list {
@@ -313,7 +341,7 @@
 }
 
 .view-profile {
-  color: #ff6b6b;
+  color: #7f5af0;
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
@@ -321,7 +349,7 @@
 }
 
 .view-profile:hover {
-  color: #ff5252;
+  color: #6947d6;
 }
 
 .loading,

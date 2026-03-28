@@ -5,13 +5,26 @@ import './Register.css';
 
 const Register = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({ username: '', email: '', password: '', confirmPassword: '' });
+  const [formData, setFormData] = useState({ username: '', email: '', password: '', confirmPassword: '', profileImage: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData((prev) => ({ ...prev, profileImage: reader.result }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e) => {
@@ -39,7 +52,8 @@ const Register = () => {
       const response = await axios.post('http://localhost:3000/register', {
         username: formData.username,
         email: formData.email,
-        password: formData.password
+        password: formData.password,
+        profileImage: formData.profileImage || null
       });
 
       if (response.data.success) {
@@ -98,6 +112,18 @@ const Register = () => {
           type="password"
           required
         />
+        <div className="profile-upload-section">
+          <label className="profile-upload-label">Profile Picture (optional)</label>
+          <input
+            name="profileImage"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+          />
+          {formData.profileImage && (
+            <img src={formData.profileImage} alt="Profile preview" className="profile-preview" />
+          )}
+        </div>
         <button type="submit" disabled={loading}>
           {loading ? 'Creating Account...' : 'Register'}
         </button>

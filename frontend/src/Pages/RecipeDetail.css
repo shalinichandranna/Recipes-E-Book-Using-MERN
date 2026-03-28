@@ -8,10 +8,10 @@
   display: flex;
   gap: 30px;
   margin-bottom: 30px;
-  background: white;
+  background: rgba(255, 251, 241, 0.92);
   padding: 20px;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 18px rgba(64, 34, 17, 0.18);
 }
 
 .recipe-detail-image {
@@ -33,6 +33,16 @@
 .recipe-author {
   color: #666;
   margin-bottom: 20px;
+}
+
+.author-link {
+  color: #ff6b6b;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.author-link:hover {
+  text-decoration: underline;
 }
 
 .recipe-actions {
@@ -62,6 +72,33 @@
   border-color: #ff6b6b;
 }
 
+.action-btn.follow-btn {
+  border-color: #1e88e5;
+  color: #1e88e5;
+}
+
+.action-btn.follow-btn:hover {
+  border-color: #1e88e5;
+  background: #1e88e5;
+  color: white;
+}
+
+.action-btn.follow-btn.following {
+  background: #1e88e5;
+  color: white;
+}
+
+.action-btn.share-btn {
+  border-color: #0288d1;
+  color: #01579b;
+}
+
+.action-btn.share-btn:hover {
+  border-color: #0288d1;
+  background: #0288d1;
+  color: white;
+}
+
 .action-btn.edit-btn {
   border-color: #4caf50;
   color: #2e7d32;
@@ -70,6 +107,17 @@
 .action-btn.edit-btn:hover {
   border-color: #4caf50;
   background: #4caf50;
+  color: white;
+}
+
+.action-btn.delete-btn {
+  border-color: #d32f2f;
+  color: #b71c1c;
+}
+
+.action-btn.delete-btn:hover {
+  border-color: #d32f2f;
+  background: #d32f2f;
   color: white;
 }
 
@@ -86,10 +134,10 @@
 }
 
 .recipe-section {
-  background: white;
+  background: rgba(255, 251, 241, 0.92);
   padding: 20px;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 18px rgba(64, 34, 17, 0.18);
 }
 
 .recipe-section h2 {
@@ -140,10 +188,10 @@
 
 .comments-section,
 .ratings-section {
-  background: white;
+  background: rgba(255, 251, 241, 0.92);
   padding: 20px;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 18px rgba(64, 34, 17, 0.18);
   margin-bottom: 20px;
 }
 

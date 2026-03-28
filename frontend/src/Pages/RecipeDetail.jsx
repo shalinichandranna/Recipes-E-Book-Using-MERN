@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './RecipeDetail.css';
 
 const RecipeDetail = ({ recipeId }) => {
@@ -15,6 +15,7 @@ const RecipeDetail = ({ recipeId }) => {
   const [newReview, setNewReview] = useState('');
   const [isLiked, setIsLiked] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
+  const [isFollowingAuthor, setIsFollowingAuthor] = useState(false);
   const token = localStorage.getItem('token');
   const currentUserId = localStorage.getItem('userId');
 
@@ -31,9 +32,18 @@ const RecipeDetail = ({ recipeId }) => {
     try {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const response = await axios.get(`http://localhost:3000/api/recipes/${recipeId}`, { headers });
-      setRecipe(response.data.data);
-      setIsLiked(response.data.data.likedBy?.includes(localStorage.getItem('userId')));
-      setIsFavorited(response.data.data.favoritedBy?.includes(localStorage.getItem('userId')));
+      const recipeData = response.data.data;
+      const authorId = recipeData?.author?._id || recipeData?.author;
+
+      setRecipe(recipeData);
+      setIsLiked(recipeData.likedBy?.includes(localStorage.getItem('userId')));
+      setIsFavorited(recipeData.favoritedBy?.includes(localStorage.getItem('userId')));
+
+      if (token && currentUserId && authorId && authorId.toString() !== currentUserId) {
+        fetchFollowStatus(authorId);
+      } else {
+        setIsFollowingAuthor(false);
+      }
     } catch (err) {
       setError('Failed to fetch recipe');
       console.error(err);
@@ -57,6 +67,18 @@ const RecipeDetail = ({ recipeId }) => {
       setRatings(response.data.data || []);
     } catch (err) {
       console.error('Failed to fetch ratings:', err);
+    }
+  };
+
+  const fetchFollowStatus = async (authorId) => {
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const response = await axios.get(`http://localhost:3000/api/users/${currentUserId}`, { headers });
+      const followingIds = (response.data.data?.following || []).map((user) => (user?._id || user)?.toString());
+      setIsFollowingAuthor(followingIds.includes(authorId.toString()));
+    } catch (err) {
+      console.error('Failed to fetch follow status:', err);
+      setIsFollowingAuthor(false);
     }
   };
 
@@ -89,6 +111,26 @@ const RecipeDetail = ({ recipeId }) => {
       setIsFavorited(!isFavorited);
     } catch (err) {
       console.error('Failed to favorite recipe:', err);
+    }
+  };
+
+  const handleFollowAuthor = async () => {
+    if (!token) {
+      alert('Please login to follow chefs');
+      return;
+    }
+
+    if (!recipeAuthorId || recipeAuthorId.toString() === currentUserId) {
+      return;
+    }
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      await axios.post(`http://localhost:3000/api/users/${recipeAuthorId}/follow`, {}, { headers });
+      setIsFollowingAuthor((prev) => !prev);
+    } catch (err) {
+      console.error('Failed to follow chef:', err);
+      alert(err.response?.data?.message || 'Failed to follow chef');
     }
   };
 
@@ -142,6 +184,61 @@ const RecipeDetail = ({ recipeId }) => {
     }
   };
 
+  const handleDeleteRecipe = async () => {
+    if (!token || !isOwner) {
+      return;
+    }
+
+    const confirmed = window.confirm('Are you sure you want to delete this recipe? This cannot be undone.');
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      await axios.delete(`http://localhost:3000/api/recipes/${recipeId}`, { headers });
+      alert('Recipe deleted successfully');
+      navigate('/recipes');
+    } catch (err) {
+      console.error('Failed to delete recipe:', err);
+      alert(err.response?.data?.message || 'Failed to delete recipe');
+    }
+  };
+
+  const handleLikeComment = async (commentId) => {
+    if (!token) {
+      alert('Please login to like comments');
+      return;
+    }
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      await axios.post(`http://localhost:3000/api/comments/${commentId}/like`, {}, { headers });
+      fetchComments();
+    } catch (err) {
+      console.error('Failed to like comment:', err);
+    }
+  };
+
+  const handleShareRecipe = async () => {
+    const recipeUrl = `${window.location.origin}/recipe/${recipeId}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: recipe?.title || 'Recipe',
+          text: 'Check out this recipe on RecipeShare',
+          url: recipeUrl
+        });
+      } else {
+        await navigator.clipboard.writeText(recipeUrl);
+        alert('Recipe link copied to clipboard');
+      }
+    } catch (err) {
+      console.error('Failed to share recipe:', err);
+    }
+  };
+
   if (loading) return <div className="loading">Loading recipe...</div>;
   if (error) return <div className="error-message">{error}</div>;
   if (!recipe) return <div className="error-message">Recipe not found</div>;
@@ -152,7 +249,12 @@ const RecipeDetail = ({ recipeId }) => {
         {recipe.image && <img src={recipe.image} alt={recipe.title} className="recipe-detail-image" />}
         <div className="recipe-detail-info">
           <h1>{recipe.title}</h1>
-          <p className="recipe-author">by {recipe.authorName}</p>
+          <p className="recipe-author">
+            by{' '}
+            <Link to={`/profile/${recipeAuthorId}`} className="author-link">
+              {recipe.authorName}
+            </Link>
+          </p>
           <div className="recipe-actions">
             <button 
               className={`action-btn ${isLiked ? 'active' : ''}`}
@@ -166,13 +268,35 @@ const RecipeDetail = ({ recipeId }) => {
             >
               ⭐ {recipe.favorites} Favorites
             </button>
-            {isOwner && (
+            {!isOwner && token && (
               <button
-                className="action-btn edit-btn"
-                onClick={() => navigate(`/edit-recipe/${recipeId}`)}
+                className={`action-btn follow-btn ${isFollowingAuthor ? 'following' : ''}`}
+                onClick={handleFollowAuthor}
               >
-                ✏️ Edit Recipe
+                {isFollowingAuthor ? '👥 Following Chef' : '👥 Follow Chef'}
               </button>
+            )}
+            {isOwner && (
+              <>
+                <button
+                  className="action-btn share-btn"
+                  onClick={handleShareRecipe}
+                >
+                  🔗 Share Recipe
+                </button>
+                <button
+                  className="action-btn edit-btn"
+                  onClick={() => navigate(`/edit-recipe/${recipeId}`)}
+                >
+                  ✏️ Edit Recipe
+                </button>
+                <button
+                  className="action-btn delete-btn"
+                  onClick={handleDeleteRecipe}
+                >
+                  🗑️ Delete Recipe
+                </button>
+              </>
             )}
             <span className="rating">⭐ {recipe.averageRating.toFixed(1)} ({recipe.ratingCount} ratings)</span>
           </div>
@@ -265,7 +389,9 @@ const RecipeDetail = ({ recipeId }) => {
                 </div>
                 <p className="comment-text">{comment.text}</p>
                 <div className="comment-actions">
-                  <button className="like-comment">❤️ {comment.likes}</button>
+                  <button className="like-comment" onClick={() => handleLikeComment(comment._id)}>
+                    ❤️ {comment.likes}
+                  </button>
                 </div>
               </div>
             ))

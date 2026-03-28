@@ -1,0 +1,164 @@
+.all-users-page {
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.all-users-page h1 {
+  margin: 0;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.users-subtitle {
+  text-align: center;
+  margin: 8px 0 24px;
+  color: #f4f7fb;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.users-search-wrap {
+  max-width: 580px;
+  margin: 0 auto 22px;
+}
+
+.users-search-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d2c6ef;
+  border-radius: 10px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.94);
+  box-sizing: border-box;
+}
+
+.users-search-input:focus {
+  outline: none;
+  border-color: #7f5af0;
+  box-shadow: 0 0 0 3px rgba(127, 90, 240, 0.16);
+}
+
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.user-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 3px 12px rgba(20, 42, 63, 0.12);
+}
+
+.user-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-avatar.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #d7e4ef;
+  color: #2f5067;
+  font-weight: 700;
+}
+
+.user-top h3 {
+  margin: 0;
+  color: #1f2e3a;
+}
+
+.user-email {
+  margin: 2px 0 0;
+  color: #415a6d;
+  font-size: 13px;
+}
+
+.user-bio {
+  margin: 12px 0;
+  color: #2c3f4f;
+  min-height: 42px;
+}
+
+.user-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 13px;
+  color: #334f61;
+  margin-bottom: 12px;
+}
+
+.user-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.user-action {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.view-profile {
+  background: linear-gradient(120deg, #7f5af0, #5f46c3);
+  color: white;
+}
+
+.follow-toggle {
+  background: linear-gradient(120deg, #2cb67d, #239363);
+  color: white;
+}
+
+.follow-toggle.following {
+  background: #eef4f8;
+  color: #295472;
+  border: 1px solid #b7cad8;
+}
+
+.delete-user {
+  background: linear-gradient(120deg, #ef476f, #d62839);
+  color: white;
+}
+
+.delete-user:hover {
+  filter: brightness(0.95);
+}
+
+.users-loading,
+.users-error,
+.users-empty {
+  text-align: center;
+  padding: 24px;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.users-error {
+  color: #b71c1c;
+}
+
+@media (max-width: 768px) {
+  .users-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-details {
+    grid-template-columns: 1fr;
+  }
+}

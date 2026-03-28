@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 import './UserProfile.css';
 
 const UserProfile = ({ userId }) => {
@@ -98,6 +99,46 @@ const UserProfile = ({ userId }) => {
     }
   };
 
+  const handleDeleteRecipe = async (recipeId) => {
+    if (!token || !isOwnProfile) {
+      return;
+    }
+
+    const confirmed = window.confirm('Delete this recipe permanently?');
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      await axios.delete(`http://localhost:3000/api/recipes/${recipeId}`, { headers });
+      setRecipes((prev) => prev.filter((recipe) => recipe._id !== recipeId));
+      setFavorites((prev) => prev.filter((recipe) => recipe._id !== recipeId));
+    } catch (error) {
+      console.error('Failed to delete recipe:', error);
+      alert(error.response?.data?.message || 'Failed to delete recipe');
+    }
+  };
+
+  const handleShareRecipe = async (recipeId) => {
+    const recipeUrl = `${window.location.origin}/recipe/${recipeId}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Check out this recipe',
+          text: 'I created this recipe on RecipeShare.',
+          url: recipeUrl
+        });
+      } else {
+        await navigator.clipboard.writeText(recipeUrl);
+        alert('Recipe link copied to clipboard');
+      }
+    } catch (error) {
+      console.error('Failed to share recipe:', error);
+    }
+  };
+
   if (loading) return <div className="loading">Loading profile...</div>;
   if (!user) return <div className="error">User not found</div>;
 
@@ -161,9 +202,9 @@ const UserProfile = ({ userId }) => {
                   <button onClick={() => setEditMode(true)} className="action-btn primary">
                     Edit Profile
                   </button>
-                  <a href="/add-recipe" className="action-btn primary">
+                  <Link to="/add-recipe" className="action-btn primary">
                     Create Recipe
-                  </a>
+                  </Link>
                 </>
               )}
             </>
@@ -236,9 +277,17 @@ const UserProfile = ({ userId }) => {
                         <span>❤️ {recipe.likes}</span>
                       </div>
                       <div className="recipe-links">
-                        <a href={`/recipe/${recipe._id}`} className="view-link">View</a>
+                        <Link to={`/recipe/${recipe._id}`} className="view-link">View</Link>
                         {isOwnProfile && (
-                          <a href={`/edit-recipe/${recipe._id}`} className="view-link edit-link">Edit</a>
+                          <>
+                            <Link to={`/edit-recipe/${recipe._id}`} className="view-link edit-link">Edit</Link>
+                            <button className="profile-share-btn" onClick={() => handleShareRecipe(recipe._id)}>
+                              Share
+                            </button>
+                            <button className="profile-delete-btn" onClick={() => handleDeleteRecipe(recipe._id)}>
+                              Delete
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -264,7 +313,7 @@ const UserProfile = ({ userId }) => {
                       <div className="recipe-meta">
                         <span>⭐ {recipe.averageRating.toFixed(1)}</span>
                       </div>
-                      <a href={`/recipe/${recipe._id}`} className="view-link">View</a>
+                      <Link to={`/recipe/${recipe._id}`} className="view-link">View</Link>
                     </div>
                   </div>
                 ))}
@@ -290,7 +339,7 @@ const UserProfile = ({ userId }) => {
                     )}
                     <div className="user-info">
                       <h4>{follower.username}</h4>
-                      <a href={`/profile/${follower._id}`} className="view-profile">View Profile</a>
+                      <Link to={`/profile/${follower._id}`} className="view-profile">View Profile</Link>
                     </div>
                   </div>
                 ))}
@@ -316,7 +365,7 @@ const UserProfile = ({ userId }) => {
                     )}
                     <div className="user-info">
                       <h4>{followingUser.username}</h4>
-                      <a href={`/profile/${followingUser._id}`} className="view-profile">View Profile</a>
+                      <Link to={`/profile/${followingUser._id}`} className="view-profile">View Profile</Link>
                     </div>
                   </div>
                 ))}

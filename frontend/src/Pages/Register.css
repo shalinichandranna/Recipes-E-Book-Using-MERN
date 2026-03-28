@@ -2,10 +2,10 @@
   max-width: 400px;
   margin: 3rem auto;
   padding: 2rem;
-  border: 1px solid #ddd;
+  border: 1px solid #f2ddb7;
   border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 0 8px rgba(0,0,0,0.05);
+  background: rgba(255, 251, 241, 0.93);
+  box-shadow: 0 10px 24px rgba(64, 34, 17, 0.18);
   text-align: center;
 }
 
@@ -32,6 +32,28 @@
 
 .form button:hover {
   background-color: #0056b3;
+}
+
+.profile-upload-section {
+  text-align: left;
+  margin: 8px 0 4px;
+}
+
+.profile-upload-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3d4f5e;
+  margin-bottom: 6px;
+}
+
+.profile-preview {
+  width: 86px;
+  height: 86px;
+  margin-top: 8px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ddd;
 }
 
 .error-msg {
